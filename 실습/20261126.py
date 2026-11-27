@@ -482,8 +482,49 @@ print(
 print("=" * 60)
 print("[실습 6] 평균과 중앙값, 표준편차 두 개")
 for i in range(5):
-    c = weld[:, i]
-    print("")
+    c = weld[:, i]  # i를 이용해 5개씩 해서 계산한다.
+    print(
+        "평균",
+        round(c.mean(), 2),
+        "중앙값",
+        np.median(c),  # median은 np.median(변수)형식
+        "표준편차",
+        round(c.std(), 2),
+        "최소",
+        c.min(),
+        "최대",
+        c.max(),
+    )
+print()
+# 가압력 = wp
+print(
+    "가압력 평균",
+    round(wp.mean(), 2),
+    "가압력 중앙값",
+    np.median(wp),
+    "가압력 작은 쪽 5개",
+    np.sort(wp)[0:5],  # np.sort(wp)로 정렬 후 앞 5개 빼기
+    "가압력 작은 쪽 5개",
+    np.sort(wp)[-5:],
+    "평균보다 큰 줄 수",
+    (wp > wp.mean()).sum(),
+    "평균보다 작은 줄 수",
+    (wp < wp.mean()).sum(),
+)
+print()
+print("가압력 표준편차 162일때", round(wp.std()), 2)
+print(
+    "가압력 표준편차 161일때", round(wp.std(ddof=1), 2)
+)  # ddof = a 표준편차 분모에서 a 감액
+print()
+good = lab == 1  # 판정열이 1일때를 good로 줌
+print(
+    "정상 줄 가압력 평균",
+    round(wp[good].mean(), 2),
+    "정상 줄 가압력 중앙값",
+    np.median(wp[good]),
+)
+
 # TODO ① 다섯 열의 평균·중앙값·표준편차·최소·최대를 한 줄씩 찍으세요
 # TODO ② 가압력의 평균·중앙값, 작은 쪽·큰 쪽 5개, 평균보다 큰·작은 줄 수를 찍으세요
 # TODO ③ 가압력 표준편차를 두 가지로 찍으세요
@@ -542,6 +583,54 @@ for i in range(5):
 print("=" * 60)
 print("[실습 7] axis 로 방향 정하기")
 
+print(
+    "axis = 0 평균",
+    np.round(weld.mean(axis=0), 2),
+    " / axis = 0 개수",
+    len(weld.mean(axis=0)),
+)
+print(
+    "axis = 1 평균",
+    np.round(weld.mean(axis=1)[:3], 2),
+    " / axis = 1 개수",
+    len(weld.mean(axis=1)),
+)
+print()
+print("손 검산", weld[0].sum() / len(weld[0]))  # weld[0] = 첫줄
+# 손 검산 결과 axis = 1의 평균 첫번째와 같은 걸 확인 할 수 있다.
+print()
+# 열별 평균 axis = 0
+print(
+    "정상 줄 열별 평균",
+    np.round(weld[good].mean(axis=0), 2),
+    "불량 줄 열별 평균",
+    np.round(weld[bad].mean(axis=1), 2),
+)
+print(
+    "정상 불량 열별 차이 ->",
+    "용전전압:",
+    round(weld[good].mean(axis=0)[0] - weld[bad].mean(axis=0)[0], 2),
+    " / 용접전류:",
+    round(weld[good].mean(axis=0)[1] - weld[bad].mean(axis=0)[1], 2),
+    " / 통전전압:",
+    round(weld[good].mean(axis=0)[2] - weld[bad].mean(axis=0)[2], 2),
+    " / 통전전류:",
+    round(weld[good].mean(axis=0)[3] - weld[bad].mean(axis=0)[3], 2),
+    " / 가압력:",
+    round(weld[good].mean(axis=0)[4] - weld[bad].mean(axis=0)[4], 2),
+)
+print()
+bad_reshape = bad.reshape(18, 9)
+count_bad = bad_reshape.sum(axis=0)
+# 어차피 18행 9열로 묶었으므로 for문으로 또 짜를 필요가 없다.
+# 뺀 결과가 모두 양수이므로 모든 정상열이 불량 열보다 값이 크다는 것을 알 수 있다.
+print("bad 18 x 9 불량개수", count_bad, count_bad.sum(), "개")
+print(
+    "bad 18 x 9 axis = 1 불량개수",
+    bad_reshape.sum(axis=1),
+    bad_reshape.sum(axis=1).sum(),
+    "개",
+)
 # TODO ① axis=0, axis=1 평균의 개수와 값을 찍으세요
 # TODO ② 첫 줄로 손 검산을 찍으세요
 # TODO ③ 정상·불량 줄의 열별 평균과 차이를 한 줄씩 찍으세요
@@ -585,6 +674,26 @@ print("[실습 7] axis 로 방향 정하기")
 print("=" * 60)
 print("[실습 8] 다섯 줄 보고서")
 
+print(
+    f"용접 {len(full)}건 중 판정 0(불량)은 {len(wp[bad])}건 {round(len(wp[bad])/ len(full) * 100, 2)}% 입니다."
+)
+print()
+print(
+    f"불량{len(wp[bad])}건의 다섯 열 평균은 정상 {len(wp[good])}건보다 모두 낮습니다."
+    f"통전전류 {round(weld[good].mean(axis=0)[3], 2)} 대 {round(weld[bad].mean(axis=0)[3], 2)}"
+)
+print()
+far = np.abs(z) > 2
+more_far = np.abs(z) > 3
+print(
+    f"통전전류 표준화 값 2 기준으로 {len(weld[far])}건을 잡았고 전부 불량이었습니다. 3 기준이면 {len(weld[more_far])}건만 잡힙니다."
+)
+print()
+print(
+    f"가압력평균 {round(wp.mean(), 2)}는 중앙값{np.median(wp)}보다 낮습니다. 불량{len(weld[bad])}건이 평균을 끌어내렸습니다."
+)
+print()
+print("단위, 판정기준, 파일 순서가 시간 순서인지는 확인하지 못했습니다.")
 # TODO ①~⑤ 다섯 줄을 f-string 으로 찍으세요
 
 print("=" * 60)

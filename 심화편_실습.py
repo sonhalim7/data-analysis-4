@@ -316,4 +316,259 @@ class Point:
         return second.x == self.x and second.y == self.y  # return에 기능을 담는다.
 
 
+a = Point(3, 4)
+b = Point(3, 4)
+
+print(a == b)
+print("=" * 60)
+# ==========================================================================================
+# 컴프리헨션과 표현식
+result = []
+for x in range(1, 6):
+    result.append(x * x)
+print(result)
+# 기존 코드
+# 컴프리헨션 방식을 사용하면 짧아진다.
+squares = [x * x for x in range(1, 6)]
+print(squares)
+
+# 컴프리헨션에 if문을 넣으면 조건에 맞는 행만 출력한다.
+evens = [x for x in range(1, 11) if x % 2 == 0]  # 짝수인 숫자만 출력
+print(evens)
+
+# 문자열을 뽑는 것도 가능하다
+words = ["hello", "world", "python"]
+upper = [w.upper() for w in words]
+lengths = [len(w) for w in words]
+print(upper)
+print(lengths)
+
+# 조건에 따라 다르게 고르고 싶을 땐 A if 조건 else B
+nums = [1, 2, 3, 4, 5]
+labels = ["짝수" if n % 2 == 0 else "홀수" for n in nums]
+print(labels)
+
+# 필터링(고를 때)의 if 는 뒤에: [x for x in a if x > 0]
+# 값 고르기(if/else)의 if 는 앞에: [x if x > 0 else 0 for x in a]
+
+# 컴프리헨션에 {}를 사용하면 디렉터리도 생성 가능하다.
+squares_dict = {x: x * x for x in range(1, 6)}  # 제곱을 구한 디렉터리 생성
+print(squares_dict)
+fruits = ["사과", "바나나", "포도"]
+prices = [1000, 3000, 5000]
+menu = {f: p for f, p in zip(fruits, prices)}
+print(menu)
+
+# 컴프리헨션은 중복을 자동으로 없애준다. 그리고 셋은 정렬을 해주지 않는다.
+nums = [1, 2, 2, 3, 3, 3, 4]
+unique_squares = {x * x for x in nums}
+print(unique_squares)
+
+# 대괄호 대신 소괄호를 쓰면 제네레이터 표현식이 된다.
+# 리스트는 결과를 메모리에 만들어두지만 제너레이터는 필요할 때 하나 씩 만들어낸다.
+gen = (x * x for x in range(1, 6))
+print(gen)  # 리스트가 아니라 제너레이터 객체
+print(next(gen))  # next로 하나씩 꺼내기
+for val in gen:
+    print(val)  # for로 남은 값 전부 꺼내기
+# sum 처럼 한 번 훑기만 하면 되는 경우 특히 좋아요
+print(sum(x * x for x in range(1, 101)))
+
+# 중첩 컨프리헨션 - for를 두 번 쓰면 이중 for도 한 줄로 표현된다.
+pairs = [(x, y) for x in range(1, 3) for y in range(1, 3)]
+print(pairs)
+
+# 실습 문제 3
+# 1. 1~20 중 3의 배수만 담는 리스트를 컴프리헨션으로 만들어 보세요.
+# 2. 문자열 리스트 ["apple", "banana", "cherry"] 에서 길이가 6 이상인 단어만 골라 보세요.
+# 3. {"a": 1, "b": 2, "c": 3} 의 값을 2배로 만든 새 딕셔너리를 컴프리헨션으로 만들어 보세요.
 print()
+third = [x for x in range(1, 21) if x % 3 == 0]
+print(third)
+str_list = ["apple", "banana", "cherry"]
+long = [x for x in str_list if len(x) >= 6]
+print(long)
+a = {"a": 1, "b": 2, "c": 3}
+# 디렉터리가 있다면 a.items()로 바로 꺼낸다.
+double_dict = {v: m * 2 for v, m in a.items()}
+print(double_dict)
+
+print("=" * 60)
+# ===============================================================================================
+# 이터레이터와 제너레이터
+# 이터레이터 -> '다음값'을 하나씩 꺼내 주는 장치를 iterator(반복자) 라고 한다.
+# 제너레이터 -> '값을 하나씩 내주는 장치' 함수 안에서 return 대신 yield 를 쓰면, 그 함수는 제너레이터(generator)가 된다.
+
+# 이터레이터
+# for 문 = iter() 로 반복자 얻기 + next() 반복 호출 + StopIteration 만나면 멈추기. 이걸 파이썬이 알아서 해준다.
+# nums = [10, 20, 30]
+# it = iter(nums)  # iterator 얻기
+# print(next(it))  # 다음 값 꺼내기
+# print(next(it))
+# print(next(it))
+# print(next(it))  # 더 없으면 StopIteration
+
+
+# 제너레이터
+def count_up_to(n):
+    i = 1
+    while i <= n:
+        yield i  # 값을 하나 내주고 잠깐 멈춤
+        i += 1
+
+
+for num in count_up_to(3):
+    print(num)
+
+# yield 는 '값을 하나 내주고, 여기서 잠깐 멈춰 있다가, 다음에 부르면 이어서 실행'하는 특별한 명령이다.
+
+# 그렇다면 왜 제너레이터인가
+# 리스트는 값을 전부 미리 만들어 메모리에 쌓아 둔다. 100만 개면 100만 개를 다 담는다.
+# 반면 제너레이터는 요청할 때 하나만 만들고 버린다. 그래서 데이터가 아주 크거나, 끝이 없을 때 큰 힘을 발휘한다.
+
+
+def squares_gen(n):
+    for i in range(1, n + 1):
+        yield i * i
+
+
+gen = squares_gen(5)
+print(list(gen))  # gen은 1을 담았다가 버리고 4 담았다가 버리고....
+# 제너레이터는 한번 값을 꺼내면 빈다. -> 자판기기 때문에 음료를 다 꺼내면 자판기가 비어 새로 음료는 채우는 것과 같은 원리
+
+
+# 해당 성질을 이용해 무한 시퀀스를 만들 수 있다. -> 값을 생성하고 버리기 때문에 값이 무한히 쌓이지 않는다.
+def squares_gen(n):
+    for i in range(1, n + 1):
+        yield i * i
+
+
+gen = squares_gen(5)
+print(list(gen))
+print()
+# 실습 4
+# 1. 1부터 n 까지 짝수만 내주는 제너레이터 even_gen(n) 을 만들어 보세요.
+# 2. 리스트를 받아 거꾸로 하나씩 내주는 제너레이터를 만들어 보세요. (힌트: reversed() 또는 인덱스)
+# 3. 무한히 2, 4, 8, 16, ... (2의 거듭제곱)을 내주는 제너레이터를 만들고 앞 5개만 뽑아 보세요.
+
+
+def even_gen(n):
+    for i in range(1, n + 1):
+        if i % 2 == 0:
+            yield i
+
+
+gen = even_gen(5)
+print(list(gen))
+
+
+def list_gen(n):
+    for item in reversed(n):  # 리스트 n을 뒤집은 item을 담는다.
+        yield item  # yield로 item을 하나씩 꺼낸다.
+
+
+gen = list_gen([1, 2, 3, 4])
+print(list(gen))
+
+
+def double_gen(n):
+    for i in range(1, n + 1):
+        yield 2**i
+
+
+gen = double_gen(4)
+print(list(gen))
+
+print("=" * 60)
+# ========================================================================================
+# 5. 함수를 자유자재로
+# 함수는 숫자나 문자열처럼 하나의 값입니다.. 그래서 변수에 담을 수도, 다른 함수에 인자로 넘길 수도 있습니다.
+# 이런 성질을 '함수가 일급(first-class)이다'라고 합니다.
+
+
+def square(x):
+    return x * x
+
+
+f = square  # 함수를 변수에 담기(괄호 없이!)
+print(f(5))  # f 로 부르기
+
+
+def apply(func, value):  # 함수를 인자로 받기
+    return func(value)
+
+
+print(apply(square, 4))
+
+# 아주 간단한 함수를 def 없이 한 줄로 만드는 게 람다(lambda)라고 합니다. lambda 매개변수: 반환값 형태
+double = lambda x: x * 2
+print(double(10))  # 람다는 return을 사용하지 않습니다.
+add = lambda a, b: a + b
+print(add(3, 7))
+
+# map, filter
+# map 은 모든 값에 함수를 일괄 적용하고, filter 는 조건에 맞는 것만 걸러냅니다.
+nums = [1, 2, 3, 4]
+doubled = list(map(lambda x: x * 2, nums))  # 람다 함수를 이용해 x = x*2로 계산
+print(doubled)  # map 함수로 nums의 모든 인자에 * 2 적용
+nums2 = [1, 2, 3, 4, 5, 6]
+evens = list(
+    filter(lambda x: x % 2 == 0, nums2)
+)  # 람다 함수를 이용해 x = x % 2로 계산(짝수만 뽑기)
+print(evens)  # filter로 짝수 인수만 골라 출력
+
+# sorted() 에 key=함수 를 주면 무엇을 기준으로 정렬할지 직접 정할 수 있어요
+words = ["banana", "kiwi", "apple", "fig"]
+by_length = sorted(words, key=len)  # key = len이므로 길이 순으로 정렬 (오름차순)
+print(by_length)
+
+students = [("지우", 85), ("민수", 92), ("하나", 78)]
+by_score = sorted(
+    students, key=lambda s: s[1], reverse=True
+)  # s[1](점수)을 기준으로 내림차순으로 정렬
+print(by_score)
+
+# 클로져 - 함수가 값을 기억한다.
+# 함수 안에서 함수를 만들어 돌려주면, 안쪽 함수는 바깥 함수의 변수를 기억합니다.
+# 이 '기억하는 함수'를 클로저(closure)라고 합니다.
+
+
+def make_multiplier(n):
+    def multiplier(x):
+        return x * n  # 바깥의 n 을 기억!
+
+    return multiplier
+
+
+times3 = make_multiplier(3)
+times5 = make_multiplier(5)
+print(times3(10))
+print(times5(10))
+
+
+def make_counter():  # make_counter로 count 만듬
+    count = 0
+
+    def counter():
+        nonlocal count  # 바깥 count 를 수정하겠다는 선언
+        count += 1
+        return count
+
+    return counter
+
+
+c = make_counter()  # c를 실행할때마다 1씩 더해짐
+print(c())
+print(c())
+print(c())
+
+# 실습 5
+# 1. 리스트 [3, -1, 4, -5, 2] 를 sorted 와 key 로 절댓값 기준 정렬해 보세요. (힌트: key=abs )
+# 2. filter 와 람다로 문자열 리스트에서 'a'로 시작하는 단어만 골라 보세요.
+# 3. make_adder(n) 클로저를 만들어 add10 = make_adder(10) 이 add10(5) == 15 가 되게 해 보세요.
+print()
+list_a = [3, -1, 4, -5, 2]
+list_sort = sorted(list_a, key=abs)  # 절댓값 크기 기준 오름차순 정렬
+print(list_sort)
+
+str_list = ["abs", "apple", "banana", "ah-ha", "dudududu"]

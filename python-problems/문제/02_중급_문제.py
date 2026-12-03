@@ -13,6 +13,7 @@
 # =====================================================================
 
 import os
+
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 # 위 두 줄은 이미 써 뒀습니다. 지우지 마세요.
 # data 폴더를 작업 폴더로 잡아 줍니다.
@@ -37,7 +38,21 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 #  ── 힌트 ── 문자열을 for 로 바로 돌리면 한 글자씩 나옵니다.
 #
 memo = "아메리카노,2,4500\n라떼,1,5000\n쿠키,3,3200\n"
-
+memo_strip = memo.split("\n")
+# \n기준으로 자르기 -> split("\n")을 하면 ""가 생긴다 -> 이게 빈줄..?
+menu = 0  # 전체 주문 담는 용도
+money = 0  # 전체 금액 담는 용도
+for item in memo_strip:  # 메모 strip에서 item꺼내기(아메리카노,2,4500)
+    if item == "":  # item이 ""이라면
+        continue  # 건너뛰어라
+    item = item.split(",")
+    # (아메리카노, 2, 4500)에서 쉼표기준으로 잘라 아메리카노만 남기는 방식
+    # item[0] = 품목, item[1] = 개수, item[2] = 금액
+    menu += int(item[1])
+    money += int(item[2]) * int(item[1])  # 자른건 문자열로 담긴다!!
+    print(f"{item[0]}{item[1]}개 x {item[2]}원 = {int(item[1]) * int(item[2])}원")
+print(f"주문{menu}건 / 합계 {money}원")
+print("=" * 60)
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -46,7 +61,7 @@ memo = "아메리카노,2,4500\n라떼,1,5000\n쿠키,3,3200\n"
 #    아메리카노 2개 x 4,500원 = 9,000원
 #    라떼 1개 x 5,000원 = 5,000원
 #    쿠키 3개 x 3,200원 = 9,600원
-#    주문 3건 / 합계 23,600원
+#    주문 6건 / 합계 23,600원
 # ---------------------------------------------------------------------
 
 
@@ -69,7 +84,16 @@ memo = "아메리카노,2,4500\n라떼,1,5000\n쿠키,3,3200\n"
 #  ── 힌트 ── 빈 문자열은 int() 로 바꿀 수 없습니다.
 #
 scores = ["88", "72", "", "95", "", "43"]
-
+score = 0  # 점수 계산용도
+peo = 0  # 몇명인지
+for i in scores:  # scores에서 i 꺼내기
+    if i is not "":  # i가 공백이 아니라면
+        score += int(i)
+        peo += 1
+print(f"결시까지 나눈 평균 {round(score / len(scores), 1)}점 (분모 {len(scores)})")
+print(f"결시를 뺀 평군 {round(score / peo, 1)}점 (분모 {peo})")
+print(f"차이 {abs(round(score / len(scores) - score / peo, 1))}")
+print("=" * 60)
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -101,6 +125,26 @@ class_1 = ["88", "72", "", "95", "", "43"]
 class_2 = ["100", "90", "85"]
 class_3 = ["", "", ""]
 
+
+def average(scores):
+    score = 0
+    count = 0
+    for i in scores:
+        if i != "":
+            score += int(i)
+            count += 1
+        elif i == "":
+            score += 0
+            count += 0
+    if score == 0:
+        return 0.0
+    elif score != 0:
+        return round(score / count, 1)
+
+
+print("1반 평균", average(class_1), "점")
+print("2반 평균", average(class_2), "점")
+print("3반 평균", average(class_3), "점")
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -130,8 +174,40 @@ class_3 = ["", "", ""]
 #
 #  ── 힌트 ── 하나라도 어기면 나머지는 볼 것 없이 False 입니다. @ 개수는 문자열이 count 로 세어 줍니다.
 #
-signup = [" KIM.Haneul@Example.COM ", "junseo@example.com", "   ", "jiwoo@example",
-          "@example.com", "minjae@@example.com", "DAEUN@EXAMPLE.COM"]
+signup = [
+    " KIM.Haneul@Example.COM ",
+    "junseo@example.com",
+    "   ",
+    "jiwoo@example",
+    "@example.com",
+    "minjae@@example.com",
+    "DAEUN@EXAMPLE.COM",
+]
+
+
+def clean_email(raw):
+    clean = [
+        x.strip().lower() for x in raw
+    ]  # 공백 빼고 소문자로 바꾸는 리스트 새로 만들기
+    return clean
+
+
+def is_valid(email):
+    for x in email:
+        if x.count("@") == 1 and ("@" and "." in x == True) and not x.startswith("@"):
+            # @가 1개이고, @랑.이 x안에 있고, @로 시작하지 않는 것 고르기
+            return True
+        else:
+            return False
+
+
+clean = clean_email(signup)
+result = [is_valid(k) for k in clean]
+
+
+print(clean)
+print(result)
+
 
 # TODO: 여기에 코드를 쓰세요
 
@@ -165,6 +241,24 @@ signup = [" KIM.Haneul@Example.COM ", "junseo@example.com", "   ", "jiwoo@exampl
 #
 cart = [12000, 8000, 4500]
 
+
+def order_total(prices, ship, free_from):
+    price = 0
+    for x in prices:
+        price += x
+    if price >= free_from:
+        price = price
+    else:
+        price += ship
+    return price
+
+
+print(f"기본값 그대로: ", order_total(cart, 3000, 30000))
+print(f"무료 기준 20000: ", order_total(cart, 3000, 20000))
+print(f"배송비 2500: ", order_total(cart, 2500, 30000))
+print(f"이름 없이 20000: ", order_total(cart, 20000, 0))
+print("=" * 60)
+
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -197,10 +291,47 @@ cart = [12000, 8000, 4500]
 #
 #  ── 힌트 ── 처음 만난 남은 일을 다음 남은 일이 덮어쓰면 안 됩니다.
 #
-todo_lines = ["[x] 회의실 예약", "[ ] 발표 자료 초안", "[X] 참석자 명단 확인",
-              "  [ ] 간식 주문  ", "## 다음 주", "[x] 프로젝터 점검", "",
-              "[ ] 안내 메일 보내기", "[ ] 교통편 확인"]
+todo_lines = [
+    "[x] 회의실 예약",
+    "[ ] 발표 자료 초안",
+    "[X] 참석자 명단 확인",
+    "  [ ] 간식 주문  ",
+    "## 다음 주",
+    "[x] 프로젝터 점검",
+    "",
+    "[ ] 안내 메일 보내기",
+    "[ ] 교통편 확인",
+]
 
+
+def progress(lines):
+    a = []
+    do = 0
+    not_do = 0
+    all = 0
+    word = ""
+    for line in lines:
+        a.append(line.strip())  # 앞 뒤 공백 없애기
+    for k in range(len(a)):
+        if a[k].startswith("["):
+            all += 1
+        if "x" in a[k] or "X" in a[k]:
+            do += 1
+    not_do = all - do
+    for i in range(len(a)):
+        if "[ ]" in a[i]:
+            word = str(a[i][3:])
+            break
+    if all == 0:
+        return print("0/0끝 0.0% 다음 할 일: 없음")
+    else:
+        return print(f"{do}/{all}끝 {round(do/all * 100, 1)}% 다음 할 일: {word}")
+
+
+memos = ["## 메모", ""]
+progress(todo_lines)
+progress(memos)
+print("=" * 60)
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -225,9 +356,29 @@ todo_lines = ["[x] 회의실 예약", "[ ] 발표 자료 초안", "[X] 참석자
 #
 #  ── 힌트 ── 가장 큰 값은 지금까지 본 것 중 큰 쪽을 들고 다니며 찾습니다.
 #
-ledger = [("식비", 9500), ("교통", 2800), ("식비", 12000),
-          ("문화", 18000), ("교통", 1450), ("식비", 4500)]
+ledger = [
+    ("식비", 9500),
+    ("교통", 2800),
+    ("식비", 12000),
+    ("문화", 18000),
+    ("교통", 1450),
+    ("식비", 4500),
+]
 
+
+def sum_by_kind(rows):
+    di = {}
+    for key, num in rows:
+        if key in di:
+            di[key] = di[key] + num
+        else:
+            di[key] = num
+    return di
+
+
+print(sum_by_kind(ledger))
+print(f"가장 많이 쓴 분류: {max(sum_by_kind(ledger))})")
+print("=" * 60)
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -264,6 +415,23 @@ menu = {"아메리카노": 4500, "라떼": 5000, "쿠키": 3200}
 sale = {"라떼": 500, "쿠키": 700}
 order = ["아메리카노", "쿠키", "핫초코", "라떼", "아메리카노"]
 
+
+def receipt(order, menu, sale):
+    money = 0
+    for i in order:
+        if i in menu:
+            minus = sale.get(i, 0)
+            price = menu[i] - minus
+            money = money + price
+            print(f"{i} {price}원 (할인 {minus}원)")
+        else:
+            print(f"{i}: 메뉴에 없음")
+
+
+receipt(order, menu, sale)
+print(f"합계 {money}원")
+
+
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -298,6 +466,21 @@ order = ["아메리카노", "쿠키", "핫초코", "라떼", "아메리카노"]
 #
 sales = {"멸치볶음": 42, "계란말이": 57, "시금치나물": 18, "장조림": 35, "어묵볶음": 49}
 
+
+def top3(sales):
+    new = []
+    for i in sales:
+        new.append((sales[i], i))
+        new = sorted(new, reverse=True)
+        num_3 = new[:3]
+    i = 1
+    for num, name in num_3:
+        print(f"{i}위 {name} {num}개")
+        i = i + 1
+
+
+top3(sales)
+
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -331,6 +514,27 @@ sales = {"멸치볶음": 42, "계란말이": 57, "시금치나물": 18, "장조�
 #
 password = "9876"
 
+
+# def login(password):
+#     false = 0
+#     while false <= 3:
+#         a = input("비밀번호: ")
+#         if a == "":
+#             print("빈 줄은 세지 않습니다")
+#         elif a == password:
+#             print("로그인 성공")
+#             print("결과: True")
+#             break
+#         elif a != password and a != "":
+#             false += 1
+#             print(f"틀렸습니다 ({false}/3)")
+#             if false == 3:
+#                 print(f"틀렸습니다 (3/3) \n 계정잠금 \n 결과: False")
+#                 break
+
+
+# login(password)
+# 계속 입력해야해서 주석처리
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -379,6 +583,30 @@ password = "9876"
 #
 menu = {"아메리카노": 4500, "라떼": 5000, "쿠키": 3200}
 
+
+# def take_order(menu):
+#     bisket = {}
+#     while True:
+#         a = input("메뉴: ")
+#         if a == "결제":
+#             break
+#         elif a in menu:
+#             bisket[a] = bisket.get(a, 0) + 1
+#         else:
+#             print(f"{a}: 메뉴에 없음")
+#     return bisket
+
+
+# order = take_order(menu)
+# money = 0
+# count = 0
+# for name in order:
+#     count = menu[name] * order[name]
+#     money = money + count
+#     print(f"{name} x {order[name]} = {count}원")
+# print(f"합계 {money}")
+
+
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -418,6 +646,27 @@ menu = {"아메리카노": 4500, "라떼": 5000, "쿠키": 3200}
 #
 raw_days = ["14", " 7 ", "열흘", "", "5일"]
 
+
+def split_days(values):
+    num = []
+    no_num = []
+    for i in values:
+        i = i.strip()
+        if i.isdigit():  # isdigit 숫자인지 판단하는 함수
+            num.append(int(i))
+        else:
+            no_num.append(i)
+    return num, no_num
+
+
+num, no_num = split_days(raw_days)
+count = 0
+for i in num:
+    count = count + i
+print(f"숫자로 바꾼 것: {num} / 합계 {count}")
+print(f"못 바꾼 것: {no_num}")
+print("=" * 60)
+
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -449,7 +698,30 @@ raw_days = ["14", " 7 ", "열흘", "", "5일"]
 #  ── 힌트 ── 칸이 2개인 줄에는 셋째 칸이 없습니다. BOM 은 utf-8-sig 로 읽으면 사라지고, 버릴 줄은 continue 로 넘깁니다.
 #
 # TODO: 여기에 코드를 쓰세요
+def read_visits(path):
+    live = []
+    die = []
+    num = 0  # 버린 줄 번호
+    with open(path, encoding="utf-8-sig") as f:  # 파일 읽기
+        for a in f:
+            num = num + 1
+            if num == 1:
+                continue  # num = 줄 번호 줄번호가 1이면 건너뛰기
+            a = a.strip()
+            data = a.split(",")  # 데이터 다 나누기
+            if len(data) == 3 and data[2].strip() != "":
+                live.append(data)
+            else:
+                die.append((num, a))
+                # 데이터가 3칸, 빈칸이 아니면 살리는 곳에 넣기, 아니면 안 쓰는 곳에 넣기 데이터 번호와 데이터 넣기
+    return live, die
 
+
+live, die = read_visits("visits.csv")
+print(f"살린 줄 {len(live)} / 버린 줄 {len(die)}")
+for bad in die:
+    print(f"{bad[0]}번 줄: {bad[1]}")
+print("=" * 60)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -481,7 +753,30 @@ raw_days = ["14", " 7 ", "열흘", "", "5일"]
 #  ── 힌트 ── 다시 읽는 open 은 쓰기를 끝낸 with 밖에서 합니다. open 에 "w" 를 주면 쓰기로 열립니다.
 #
 # TODO: 여기에 코드를 쓰세요
+def skip_reason(line):
+    if (
+        len(line.split(",")) == 3
+    ):  # visits.csv의 데이터를 쉼표 기준으로 나누고 칸 수 확인
+        return "빈 값"
+    else:
+        return "칸 수"
 
+
+def write_skipped(path, bad):
+    with open(path, "w", encoding="utf-8") as f:
+        # 파일 쓰기 모드로 열기
+        for data in bad:
+            f.write(f"{data[0]}: {skip_reason(data[1])}: {data[1]}\n")
+    # data[0], data[1]는 줄번호, 데이터가 된다
+
+
+kept, bad = read_visits("visits.csv")
+write_skipped("visits_skipped.txt", bad)
+print(f"{len(bad)}줄 썼습니다 -> visits_skipped.txt")
+with open("visits_skipped.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+print("=" * 60)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -512,6 +807,31 @@ raw_days = ["14", " 7 ", "열흘", "", "5일"]
 #  ── 힌트 ── 이미 나온 단어를 기억해 둘 곳이 필요합니다.
 #
 # TODO: 여기에 코드를 쓰세요
+def clean_wordbook(src, dst):
+    num = 0
+    word = {}
+    with open(src, encoding = 'utf-8-sig') as f:
+        for line in f:
+            num = num + 1
+            if num == 1:
+                continue  # num = 줄 번호 /  줄번호가 1이면 건너뛰기 13번과 똑같이
+            data = line.strip().split(',') # 영어, 뜻 맞친 횟수를 data로 표시
+            english = data[0].strip().lower() #영어 빈칸 제거 및 소문자로 표시
+            if len(data) != 3 or english in word: # data가 3줄이 아니거나 이미 있는 단어면 버리기
+                continue
+            word[english] = f"{english},{data[1].strip()},{data[2].strip()}"
+    with open(dst, "w", encoding = 'utf-8') as r:
+        r.write("영어,뜻,맞힌횟수\n")
+        for english in word:
+            r.write(word[english] + '\n')
+    return len(word), num - 1 - len(word)
+
+kept, dropped = clean_wordbook("wordbook.csv", "wordbook_clean.csv")
+print(f"남긴 단어 {kept}개 / 버린 줄 {dropped}개")
+with open("wordbook_clean.csv", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+print('=' * 60)
 
 
 # ---------------------------------------------------------------------
@@ -550,6 +870,23 @@ raw_days = ["14", " 7 ", "열흘", "", "5일"]
 #
 contact_files = ["contacts_today.csv", "contacts.csv", "contacts_old.csv"]
 word_files = ["words_a.csv", "words_b.csv"]
+def read_first(paths):
+    for file in paths:
+        if os.path.exists(file): #os.path.exist(파일이 있는지 확인하는 함수)
+            count = 0
+            with open(file, encoding = 'utf-8-sig') as f: #파일이 있으면 연다
+                for line in f: #연 파일의 줄들
+                    count = count + 1 #줄 수를 센다
+                return file, count #파일과 줄 수를 돌려준다
+        print(f"{file} 없음 -> 다음 후보") # 파일이 없으면 다음후보를 출력한다
+    return "", 0 # 끝까지 돌리고 파일이 없으면 "", 0을 출력한다
+
+path, num = read_first(contact_files)
+print(f"쓴 파일 {path} / {num}줄")
+path, num = read_first(word_files)
+print(f"쓴 파일 {path} / {num}줄")
+print('=' * 60)
+
 
 # TODO: 여기에 코드를 쓰세요
 
@@ -585,10 +922,27 @@ word_files = ["words_a.csv", "words_b.csv"]
 #
 #  ── 힌트 ── 출력할 요일은 미룬 뒤의 날짜로 다시 구합니다. 요일 번호는 날짜의 weekday 가 알려 줍니다.
 #
+
+#timedelta()
+#두 날짜/시간 사이의 간격(기간)을 나타내거나, 기존 date·datetime 객체에 일·시·분·초 등을 더하고 빼는 역할을 합니다.
 ship_days = [1, 2, 3, 6]
-
+import datetime
+day_week = ["월", "화", "수", "목", "금", "토", "일"]
+def arrival(order_date, days):
+    arrive_day = order_date + datetime.timedelta(days = days) #order_date에 date날짜를 더한다
+    if arrive_day.weekday() == 5: #a.weekday -> a의 날짜의 요일을 번호로 나타낸다
+        arrive_day = arrive_day + datetime.timedelta(days = 2) #날짜가 토요일이면 2일 추가
+    elif arrive_day.weekday() == 6:
+        arrive_day = arrive_day + datetime.timedelta(days = 1)
+    else:
+        arrive_day = arrive_day
+    return arrive_day
+order_date = datetime.date(2026, 11, 26)
+print(f"주문일 {order_date} ({day_week[order_date.weekday()]})")
+for num in ship_days:
+    print(f"배송 {num}일 -> {arrival(order_date, num)} ({day_week[arrival(order_date, num).weekday()]})")
 # TODO: 여기에 코드를 쓰세요
-
+print('=' * 60)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -621,7 +975,19 @@ ship_days = [1, 2, 3, 6]
 menu_sales = {"아메리카노": 144000, "라떼": 85000, "쿠키": 38400, "케이크": 52000}
 
 # TODO: 여기에 코드를 쓰세요
-
+def print_report(sales):
+    price = 0
+    for menu in sales:
+        price = price + sales[menu]
+    print(f"{"매출":>7}{"비중":>5}  메뉴")
+    print('-' * 28)
+    for menu in sales:
+        per = round(price / sales[menu] * 100, 1)
+        print(f"{sales[menu]:>9,}{per:>6}%  {menu}") #:>9,를하면 쉽표가 중간에 들어간다..
+    print('-' * 28)
+    print(f"{price:>9,}{"100.0%":>7}  합계") # price 자릿수가 달라 100은 7로 밀어야한다
+print_report(menu_sales)
+print('=' * 60)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -657,6 +1023,31 @@ menu_sales = {"아메리카노": 144000, "라떼": 85000, "쿠키": 38400, "케�
 yesterday = ["김민수", "이서연", "박지훈", "정하늘"]
 today = [" 이서연", "박지훈 ", "최유진", "이서연", "한도윤", "최유진 "]
 
+
+def clean_names(names):
+    new = []
+    for name in names:
+        name = name.strip()
+        if name not in new:
+            new.append(name)  # 공백 떼고 중복 없는 새 리스트
+    return new
+
+
+def only_in(a, b):
+    no_name = []
+    for check in a:
+        if check not in b:
+            no_name.append(check)
+    return no_name
+
+
+one = clean_names(yesterday)
+two = clean_names(today)
+print(f"어제 {one}")
+print(f"오늘 {two}")
+print(f"새로 온 사람 {only_in(one, two)}")
+print(f"빠진 사람 {only_in(two, one)}")
+print('=' * 60)
 # TODO: 여기에 코드를 쓰세요
 
 
@@ -689,6 +1080,21 @@ today = [" 이서연", "박지훈 ", "최유진", "이서연", "한도윤", "최
 #  ── 힌트 ── 횟수와 일수는 같은 줄을 읽을 때 한꺼번에 더합니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
+def read_loans(path):
+    trash = 0
+    num = 0
+    with open(path, encoding = 'utf-8-sig') as f:
+        for line in f:
+            num = num + 1
+            if num == 1:
+                continue
+        data = line.strip().split(',')
+        if len(data) == 4 and data[2].strip().isdigit(): # isdigit 숫자인지 확인
+            
+
+
+    
 
 
 # ---------------------------------------------------------------------

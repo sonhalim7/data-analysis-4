@@ -87,6 +87,12 @@ proc = pd.read_csv(io.StringIO(text2))
 # [풀이 자리]
 
 counts, bound, line = plt.hist(df["온도"], bins=4)
+# hist = 히스토그램 (이미 그래프가 그려짐)
+# 히스토그램 세로 막대 그래프가 모여 본포를 이룬모양의 그래프
+# 만약 bins를 설정안하면 10개의 칸으로 나눠진다.
+# counts = 온도 개수(막대 그래프 값)
+# bound = 그래프의 경계(막대 그래프 선)
+# line은 경계사이의 선(그래프 모양(그냥 네모))
 plt.close()
 count = []
 for c in counts:
@@ -126,12 +132,19 @@ print("=" * 60)
 #   plt.grid(True) -> 격자선을 그립니다.
 #   plt.close() -> 그린 그래프를 닫습니다.
 plt.figure(figsize=(8, 4))
+# 8, 4인치의 그래프 설정(왠만하면 10, 4로 함)
 plt.plot(lot_c["측정시각"], lot_c["온도"], marker="o")
+# x 값은 loc_c의 측정시각 y값은 온도 각 값마다 o모양의 마커를 표시해라
 plt.title("LOT C")
+# 그래프 제목은 LOT C
 plt.xlabel("측정시각")
+# x축 이름은 측정시각
 plt.ylabel("lot_c 온도")
+# y축 이름은 lot_c 온도
 plt.grid(True)
+# 격자선을 그려라(그래프가 잘보이게)
 plt.close()
+# 그래프 닫기(원래는 plt.savefig(경로..., 파일 이름) / plt.show()로 그래프를 저장하고 보여줘야한다)
 top = lot_c["온도"].max()
 print(f"최고온도: {top} / 그때 시각 {lot_c[lot_c['온도'] == top]['측정시각'].tolist()}")
 print("=" * 60)
@@ -169,9 +182,13 @@ print("=" * 60)
 #  "잘린 축 비율: 값"((최대-858)/(최소-858), round(2))
 
 temp_mean = df.groupby("배치")["온도"].mean()
+# df 배치 값에 따른 온도의 평균을 구함
 plt.bar(temp_mean.index, temp_mean.values)
+# temp.mean의 index(배치)들을 항목으로 해서 온도 평균들을 값으로 하는 막대 그래프
 plt.ylim(858, 861)
+# 값을 858~861로 제한
 plt.title("평균 온도")
+# 제목은 평균온도
 plt.close()
 big, small = temp_mean.max(), temp_mean.min()
 print(f"비율 최대 / 최소{round(big / small, 3)}")
@@ -209,10 +226,15 @@ print("=" * 60)
 #   plt.axhline(y=값, color=..., linestyle="--") -> 가로 기준선을 긋습니다.
 #   plt.xlabel(글자) / plt.ylabel(글자) -> 두 축 이름을 붙입니다.
 plt.scatter(df["온도"], df["OP값"])
+# x값이 온도, y값이 op값인 산점도 함수 그림
 plt.axhline(y=90, color="red", linestyle="--")
+# y값이 90이고 빨간색 --선으로 이루어진 기준선도 그림
 plt.xlabel("온도")
+# x값 이름은 온도
 plt.ylabel("OP")
+# y값 이름은 OP
 plt.close()
+# (실제로는 plt.savefig, plt.show()한 후) 그래프 닫음
 big = df["온도"].mean() + 2 * df["온도"].std()
 small = df["온도"].mean() - 2 * df["온도"].std()
 print("기준선 위 점:", len(df[df["OP값"] > 90]))
@@ -265,20 +287,30 @@ print("=" * 60)
 #   plt.hist(값, bins=칸수) -> 분포를 그리고 구간별 개수를 돌려줍니다.
 #   plt.title(글자) -> 제목을 붙입니다.
 #   plt.tight_layout() -> 칸끼리 겹치지 않게 간격을 맞춥니다.
+
 before = proc["OP값"].dropna()
+# before = OP값의 nan을 없앰 (전체 개수가 줄어듬)
 after = proc["OP값"].fillna(proc["OP값"].mean())
-# figsize = 실무에서 8,3이나 8,4로 많이 잡는다고 함
+# after = OP값의 nan을 OP값의 평균으로 채움
 plt.figure(figsize=(8, 3))
+# (8,3)인치의 그래프 그림
 plt.subplot(1, 2, 1)
-# 1행 2열 화면에서 1번 칸에 before
+# 1행 2열로 이루어진 두 화면을 놔둠(그중 첫번째 화면에 그래프를 그리겠다!)
 c1, _, _ = plt.hist(before, bins=4)
+# NAN이 없는 OP값들의 히스토그램을 4칸으로 나눠 그림(bins 값 없으면 10칸)
+# c1 = 히스토그램 막대 그래프 값 / _는 막대 그래프 경계값 / _는 막대 그래프 네모 (_는 쓸일없을때 사용함)
 plt.title("버린 것들")
+# 그래프 제목은 버린 것들
 plt.subplot(1, 2, 2)
+# 아까 그렸던 두 화면에 두번째 화면에 그래프를 그리겠다!
 c2, _, _ = plt.hist(after, bins=4)
+# nan값들을 평균으로 채운 OP값들의 히스토그램을 그림
 # 2번 칸에 after의 hist(bins=4)
 plt.title("평균으로 채운 것들")
+# 평균 채운 히스토그램 이름은 평균으로 채운 것들
 plt.tight_layout()
-# plt.show() 그래프를 보여준다
+# tight_layout 간격을 맞추기
+# plt.savefig(파일 경로, 저장할 이름) 그래프 저장 / plt.show() 그래프를 보여준다
 plt.close()
 print("빈 칸:", int(proc["OP값"].isna().sum()))
 print(

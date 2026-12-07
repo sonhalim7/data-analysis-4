@@ -97,6 +97,7 @@ temp = df["소입로온도"]
 #   [0] -> 두 묶음 중 첫째, 칸별 개수를 고릅니다.
 for b in (4, 8):
     plt.figure()
+    # 그래프 그릴 도화지 준비
     plt.hist(temp, bins=b)
     # plt.hist(값, bins=) -> 값을 bins 개의 칸으로 나눠 히스토그램을 그립니다. temp칸을 4칸, 8칸으로 나눈다.
     print(
@@ -107,6 +108,10 @@ for b in (4, 8):
         "/ 줄 수 합:",
         int(np.histogram(temp, bins=b)[0].sum()),
     )
+    # plt.gca = 지금 그리고 있는 칸을 표시한다. / pathces는 도형들 -> 도형(막대)개수 들고와라!
+    # np.histogram -> 히스토그램 값만 표시(그래서 pd에는 있는 막대 그래프 변수가 없음)
+    # np.histogram에는 각 그래프 값 / 그래프의 경계선만 존재함 -> np.histogram[0]은 각 데이터의 합
+    # 따라서 np.histogram[0]은 각 데이터의 개수 -> sum하면 전체 데이터 개수가 나옴
     plt.close()
 print("=" * 60)
 # ─────────────────────────────────────────────
@@ -146,20 +151,31 @@ print("=" * 60)
 
 # plt.subplots(행, 열, figsize=) -> 칸 여러 개를 한 번에 받아 fig(도화지)와 axes(칸 묶음)를 줍니다
 fig1, fig2 = plt.subplots(1, 2, figsize=(8, 3))
+# fig1은 도화지 그 자체 fig2는 칸이 두개로 나눠진 그래프 그릴 곳
 # figsize = 실무에서 8,3이나 8,4로 많이 잡는다고 함
+# 8,3인치 도화지에 1행 2열 칸을 만든다 (두 칸으로 나눔)
 m = df.groupby("라인")["제어출력"].mean().reindex(lines)
+# 라인 값에 따른 제어출력값의 평균을 구한다 -> groupby는 값을 내림차순으로 정리하기 때문에 reindex로 index값을 다시 정한다.
+# lines = ["주간", "야간", "특근"]
 # reindex(lines) -> 주간·야간·특근 순서로 줄을 고정합니다.
 fig2[0].bar(lines, m.values)
+# 그래프 그리는 곳의 첫번째 칸은 바 그래프로 x값은 lines, y값은 m.values(라인에 따른 제어출력 평균)이다.
 for i in range(3):
     fig2[0].text(i, m.values[i], format(m.values[i], ".1f"), ha="center")
+    # 첫번째 그래프의 각 막대에 값을 소숫점 한자리로 가운데에 넣어라
 fig2[1].scatter(df["소입로온도"], df["제어출력"])
+# 그래프2은 선점도 그래프 x는 소입로온도 / y는 제어출력
 fig1.suptitle("제어출력 리포트")
+# 도화지 전체 이름은 제어출력 리포트(그래프 1,2 둘다 포함)
 fig1.tight_layout()
 # fig.tight_layout() -> 글자 겹침을 자동으로 정리합니다.
 print("칸 수:", len(fig1.axes), "/ 막대 수:", len(fig2[0].patches))
+# axes는 그림 칸 안 전체의 목록 / patches는 그림 목록 (막대그래프에서의 막대)
 print("막대 머리 글자:", [t.get_text() for t in fig2[0].texts])
+# 막대의 모든 글자를 뽑아와라
 plt.close(fig1)
 print("=" * 60)
+
 # ─────────────────────────────────────────────
 # 문제 ③ [중급] 평균은 같은데 흩어짐은 다르다 - 박스플롯
 # ─────────────────────────────────────────────
@@ -200,16 +216,21 @@ print("[정답 ③]")
 group = df.groupby("라인")["세정기"]
 # to_dict() -> 결과를 {이름: 값} 딕셔너리로 바꿉니다.
 print("평균:", group.mean().reindex(lines).round(2).to_dict())
+# groupby했을때 평균을 내림차순하지말고 lines 변수 순서대로 배치해라
 print("표준편차:", group.std().reindex(lines).round(2).to_dict())
+# groupby했을때 표준편차를 내림차순하지말고 lines 변수 순서대로 배치해라
 groups = [df[df["라인"] == n]["세정기"].values for n in lines]
-# 라인이 n인 df의 세정기
+# 라인이 n인 df의 세정기 값들
 fig, ax = plt.subplots()
 # plt.subplots() -> 칸 하나짜리 도화지를 받아 fig 와 ax 를 줍니다.
+# fig = 전체 / ax는 그래프 그릴 곳
 ax.boxplot(groups, patch_artist=True)
+# 그래프를 그룹별 박스플롯으로 그려라(25% 75% iqr값들이 표시된 그래프)
+# patch_artist=True 각 격자에 색을 넣어라
 ax.set_xticks([1, 2, 3], lines)
-# ax.boxplot([...], patch_artist=True) -> 그룹별 값 목록들로 박스플롯을 그리고 네모를 색으로 채웁니다.
-# ax.set_xticks([1, 2, 3], lines) -> 칸 이름(눈금 글자)을 달아 줍니다.
+# ax.set_xticks([1, 2, 3], lines) -> 칸 이름(눈금 글자)을 달아 줍니다. (1, 2, 3대신 lines 리스트 안에 값으로)
 print("상자 개수:", len(ax.patches))
+# 그래프 모든 격자를 꺼내와라 ax.pathces
 for i in range(3):
     print(
         lines[i],
@@ -258,16 +279,20 @@ print("=" * 60)
 # df.corr(numeric_only=True) -> 숫자 열끼리의 상관계수 행렬을 구합니다. 글자 열은 말없이 빠집니다.
 cm = df.corr(numeric_only=True)
 print("들어간 열:", list(cm.columns))
+# 숫자로만 이루어진 열
 print("빠진 열:", [c for c in df.columns if c not in cm.columns])
+# 숫자로만 이루어지지 않은 열
 fig, ax = plt.subplots()
 im = ax.imshow(cm.values, cmap="coolwarm", vmin=-1, vmax=1)
-# ax.imshow(표, cmap=, vmin=, vmax=) -> 숫자 표를 색 격자로 그리고, 색의 양 끝 숫자를 못 박습니다.
-# fig.colorbar(im, ax=ax) -> 그림 옆에 색 막대를 달아 줍니다.
+# ax.imshow(표, cmap=색, vmin= 젤 cool한색, vmax= 젤 warm한 색) -> 숫자 표를 색 격자로 그리고,
+# 색의 양 끝 숫자를 못 박습니다.
+# imshow 각 격자가 중앙(0)에서 커질 수록 빨강 / 작아질 수록 파랑으로 표시되는 색 격자 그래프
 fig.colorbar(im, ax=ax)
+# fig.colorbar(im, ax=ax) -> 그림 옆에 색 막대를 달아 줍니다.
 for i in range(4):
     for j in range(4):
         ax.text(j, i, format(cm.iloc[i, j], ".2f"), ha="center")
-# fig.colorbar(im, ax=ax) -> 그림 옆에 색 막대를 달아 줍니다.
+        # 각 격자 중앙에 값들을 넣어라
 # cm.iloc[i, j] -> 행렬의 i번째 줄 j번째 칸 숫자를 꺼냅니다.
 print("칸 글자 수:", len(ax.texts), "/ 왼쪽 위 글자:", ax.texts[0].get_text())
 print("소입로온도-제어출력:", round(float(cm.iloc[0, 1]), 3))
@@ -323,30 +348,44 @@ print("=" * 60)
 cross = df.groupby(["라인", "판정"]).size().unstack()
 # unstack() -> 세로로 긴 결과를 가로 표(교차표)로 펼칩니다. 없는 조합은 빈 칸(NaN)이 됩니다.
 bad = cross["이상"].fillna(0)
+# nan값을 0으로 채움
 ratio = (bad / cross.sum(axis=1) * 100).reindex(lines)
+# 내림차순 말고 lines 리스트 값들 순으로 비율을 새워라(unstack으로 인해 1행으로 이루어져있어 axis = 1)
 fig, axes = plt.subplots(2, 2, figsize=(9, 7))
+# fig = 9, 7인치 도화지
+# axes = 2행 2열 4칸의 그래프 그리는 곳
 axes[0][0].hist(temp, bins=6)
+# 첫번째 칸에 6칸의 온도 히스토그램을 그린다.
 axes[0][0].axvline(x=855, color="red", linestyle="--")
 axes[0][0].axvline(x=866, color="red", linestyle="--")
-# ax.axvline(x=, color=, linestyle=) -> 세로 기준선을 긋습니다.
+# ax.axvline(x= 값, color=색, linestyle= 선모양) -> 세로 기준선을 긋습니다.
 axes[0][0].set_title("소입로온도 분포")
 axes[0][1].bar(lines, ratio.values)
+# 두번째 그래프는 x축 lines, y축 비율 값들의 막대 그래프
 for i in range(3):
     axes[0][1].text(i, ratio.values[i], format(ratio.values[i], ".1f"), ha="center")
+    # 각 막대 중앙에 비율값들을 넣어라
 axes[0][1].set_title("라인별 이상 비율(%)")
 axes[1][0].boxplot(
     [df[df["라인"] == n]["제어출력"].values for n in lines], patch_artist=True
 )
+# 세번째 그래프는 박스플룻(중앙값, 25% iqr등 표시하는 그래프)
+# 각 라인에 따른 제어출력값들 -> 그래프에 색을 넣어라
 axes[1][0].set_xticks([1, 2, 3], lines)
 # ax.set_xticks([1, 2, 3], lines) -> 박스플롯 칸 이름을 답니다.
+# 1, 2, 3대신 lines에 있는 값들로
 axes[1][0].set_title("라인별 제어출력")
 cm = df.corr(numeric_only=True)
+# 숫자만 존재하는 상관계수 값들
 im = axes[1][1].imshow(cm.values, cmap="coolwarm", vmin=-1, vmax=1)
-# ax.imshow(표, cmap=, vmin=, vmax=) -> 히트맵을 그립니다.
+# 네번째 그래픞 ax.imshow(표, cmap=색, vmin=, vmax=) -> 히트맵을 그립니다.
 fig.colorbar(im, ax=axes[1][1])
+# 그래프 옆에 색깔표시 안내 바를 넣어라
 axes[1][1].set_title("상관계수")
 fig.suptitle("열처리 리포트")
+# 전체 그래프를 표시하는 이름은 열처리 리프트
 fig.tight_layout()
+# 간격 알아서 정리해라
 n_bad = len(df[df["판정"] == "이상"])
 n_out = len(df[temp < 855]) + len(df[temp > 866])
 print(
